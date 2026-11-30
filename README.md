@@ -14,6 +14,8 @@ get a report. No sign-up.
 > This repo is the merged home of the former **seo-agent-kit** (skills +
 > BotView), consolidated here on 2026-11-30 so everything lives in one place.
 
+See [CHANGELOG.md](./CHANGELOG.md) for the release history.
+
 ## The 14 tools
 
 | # | Tool | What it does | Live tool |
