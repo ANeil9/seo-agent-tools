@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (2026-11-30).
 
 ### Added
+- CI now runs the BotView Python unit tests (`tools/test_botview_overview.py`,
+  9 tests) on every push and PR (#58) (2026-11-30).
 - Test suite for the 13 analyzers in `tools/src/lib/seo-tools.ts`:
   107 tests, all passing (#34) (2026-11-30).
 - Sample BotView audit report at `examples/sample-audit-report.md`,
