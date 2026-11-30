@@ -160,7 +160,9 @@ def parse_robots(text):
                     rules[agent.lower()] = "blocked"
     out = {}
     for bot in AI_BOTS:
-        out[bot] = rules.get(bot.lower(), "allowed (not blocked)")
+        # A wildcard "User-agent: *" rule applies to every bot.
+        out[bot] = rules.get(bot.lower(),
+                             rules.get("*", "allowed (not blocked)"))
     return out
 
 
