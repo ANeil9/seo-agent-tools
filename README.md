@@ -158,6 +158,28 @@ To reuse it, lift `tools/src/` into any Next.js App Router project: the only
 runtime dependencies are Next.js itself and the shared UI primitives the
 pages import.
 
+### Standalone setup
+
+The tools can be installed and type-checked on their own, without the rest of
+the Frinjo site:
+
+```bash
+cd tools
+npm install
+npm run typecheck   # tsc --noEmit
+```
+
+`tools/package.json` pins Next.js + React (the versions the code's App Router
+usage needs) and `tools/tsconfig.json` wires up the `@/*` path alias the
+pages import through.
+
+> Note: the 13 tool pages and `SeoToolRunner` import two shared UI modules
+> from the live Frinjo codebase — `@/components/SeoToolPage` and
+> `@/components/ui` — which are not in this repo yet, so `tsc` currently
+> reports those two missing modules. The analyzer library (`src/lib`) and
+> the API route type-check clean. Publishing those two modules (or vendoring
+> them here) is the follow-up that makes the typecheck fully green.
+
 ## Contributing
 
 Issues and pull requests welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

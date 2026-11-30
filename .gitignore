@@ -9,6 +9,9 @@ env/
 *.egg-info/
 dist/
 build/
+node_modules/
+.next/
 .DS_Store
 .idea/
 .vscode/
+*.tsbuildinfo
