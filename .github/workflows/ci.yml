@@ -25,6 +25,18 @@ jobs:
           python3 -m json.tool botview-smoke.json > /dev/null
           echo "BotView smoke test passed (exit 0, valid JSON)."
 
+  botview-tests:
+    name: BotView Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run BotView Python unit tests
+        working-directory: tools
+        run: python3 -m unittest discover -s . -p "test_*.py" -v
+
   typescript:
     name: Typecheck + tests (tools/)
     runs-on: ubuntu-latest
