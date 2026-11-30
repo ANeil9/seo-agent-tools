@@ -38,8 +38,8 @@ Fetching uses `curl` (HTTP/2) under the hood: plain HTTP/1.1 clients get early-c
 |---|---|
 | frinjo.me | 94/100 |
 | igaf.me | 94/100 |
-| usaattorneys.company | 8/100 |
+| usaattorneys.company | 99/100 |
 
-usaattorneys.company fell from 78 to 8 — its homepage now returns HTTP 403 and blocks every AI crawler except PerplexityBot.
+usaattorneys.company scores 99/100 on the live BotView (frinjo.me/botview); a CLI audit from a datacenter IP returns HTTP 403 because Cloudflare's WAF blocks that fetcher — the site itself allows all 8 AI crawlers in robots.txt.
 
 MIT licensed — see [../LICENSE](../LICENSE).
