@@ -1,6 +1,6 @@
 # SEO Agent Tools
 
-**14 AI SEO agents + free clickable SEO checker tools** — the open-source toolkit behind [frinjo.me/seo](https://frinjo.me/seo).
+**14 AI SEO agents + free clickable SEO checker tools + 8 agent skills + BotView** — the open-source toolkit behind [frinjo.me/seo](https://frinjo.me/seo).
 
 Instead of one generic "SEO score", SEO Agent Tools splits the work the way a
 real SEO team does: one orchestrator agent runs the audit and dispatches 14
@@ -10,6 +10,9 @@ that run — no guessed metrics, no invented figures.
 
 **Try the tools live:** [frinjo.me/seo](https://frinjo.me/seo) — paste a URL,
 get a report. No sign-up.
+
+> This repo is the merged home of the former **seo-agent-kit** (skills +
+> BotView), consolidated here on 2026-11-30 so everything lives in one place.
 
 ## The 14 tools
 
@@ -71,13 +74,44 @@ Severity scale: **Critical** (blocks indexing — fix now) · **High** (suppress
 rankings — fix within a week) · **Medium** (fix within a month) · **Low**
 (backlog polish).
 
+## Skills (`skills/`)
+
+Eight standalone workflows an AI agent (Claude Code, or any agent that reads
+markdown instructions) can follow end-to-end. Each one runs in production on
+real sites — built from real workflows, not theory.
+
+| Skill | What it does |
+|---|---|
+| [technical-audit](skills/technical-audit/SKILL.md) | Crawl health: status codes, titles/meta/canonical, sitemap, robots, HTTPS, redirect chains |
+| [ai-visibility](skills/ai-visibility/SKILL.md) | GEO/AEO audit — can ChatGPT, Claude and Perplexity actually read and cite your site? |
+| [llms-txt](skills/llms-txt/SKILL.md) | Write an `llms.txt` AI tools will actually use — real links, key facts, no bare paths |
+| [schema-gaps](skills/schema-gaps/SKILL.md) | Find missing JSON-LD by site type and validate what you ship |
+| [local-seo](skills/local-seo/SKILL.md) | Google Business Profile + citation consistency checklist (legal-directory edition included) |
+| [content-clusters](skills/content-clusters/SKILL.md) | Validate a topic cluster from your own Search Console data before writing a word |
+| [gsc-regex](skills/gsc-regex/SKILL.md) | Filter GSC Performance to buyer-intent queries with one regex |
+| [brand-mentions](skills/brand-mentions/SKILL.md) | Build the third-party footprint AI answers are assembled from |
+
+## BotView (`tools/botview.py`)
+
+A zero-dependency Python 3 auditor for **AI visibility**: whether ChatGPT,
+Claude, Perplexity and other AI tools can read, understand and cite your site.
+Scores any site out of 100 — llms.txt presence and link quality, AI-crawler
+access in robots.txt, structured data, readable-text ratio. Also `view` (see a
+page the way an LLM reads it) and `generate` (draft an llms.txt from a
+sitemap). Full docs: [`tools/PYTHON-TOOL-README.md`](tools/PYTHON-TOOL-README.md).
+
+```bash
+python3 tools/botview.py audit https://example.com
+```
+
 ## Repository contents
 
 - [`agents/SKILL.md`](agents/SKILL.md) — the complete agent suite: the
   orchestrator workflow plus all 14 specialist playbooks with their full
   checklists. Drop it into your own AI assistant setup and run audits with it.
+- [`skills/`](skills/) — the 8 standalone agent skills listed above.
 - [`tools/`](tools/) — the source code of the 13 checker tools that run live
-  on Frinjo (see **Source code** below).
+  on Frinjo (see **Source code** below), plus the BotView Python auditor.
 
 ## Source code
 
@@ -89,6 +123,9 @@ the code was taken from:
 
 ```
 tools/
+├── botview.py                      — BotView, the zero-dependency Python
+│                                 AI-visibility auditor (see above)
+├── PYTHON-TOOL-README.md           — BotView usage and checks reference
 └── src/
     ├── lib/
     │   └── seo-tools.ts            — all 13 analyzers in one module: fetch,
@@ -120,6 +157,12 @@ against the real HTML/headers, and returns pass/warn/fail findings plus a
 To reuse it, lift `tools/src/` into any Next.js App Router project: the only
 runtime dependencies are Next.js itself and the shared UI primitives the
 pages import.
+
+## Contributing
+
+Issues and pull requests welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+If you run a skill or tool on a real site and find a step that doesn't survive
+contact with reality, that's the most valuable issue you can file.
 
 ## Built by
 
