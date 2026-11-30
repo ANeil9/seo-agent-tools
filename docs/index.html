@@ -115,8 +115,9 @@
 
   <section id="botview">
     <h2>BotView — see your site the way AI sees it</h2>
-    <p class="sub">A zero-dependency Python 3 auditor for AI visibility: llms.txt quality, AI-crawler access, structured data and readable-text ratio, scored out of 100.</p>
+    <p class="sub">A zero-dependency Python 3 auditor for AI visibility: llms.txt quality, AI-crawler access, structured data and readable-text ratio, scored out of 100. The <code>overview</code> subcommand crawls a sample of up to 150 sitemap URLs and reports a site-wide Health Score with the top recurring issues.</p>
     <pre>python3 tools/botview.py audit https://example.com
+python3 tools/botview.py overview https://example.com  # site-wide Health Score
 python3 tools/botview.py view https://example.com      # the page as an LLM reads it
 python3 tools/botview.py generate https://example.com  # draft an llms.txt</pre>
     <p class="sub">The web version with the full site-overview dashboard runs at <a href="https://frinjo.me/botview">frinjo.me/botview</a>.</p>
