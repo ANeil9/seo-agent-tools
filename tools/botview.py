@@ -73,7 +73,11 @@ class PageParser(HTMLParser):
         self.title = ""
         self.meta_desc = ""
         self.canonical = ""
+        # One entry per <h1> ELEMENT. Text chunks inside a single heading
+        # (split by nested markup) are joined on close, so a heading whose
+        # text spans <span> etc. is not miscounted as several headings.
         self.h1 = []
+        self._current_h1 = None
         self.schema_types = []
         self.text_parts = []
         self._in_title = False
@@ -86,6 +90,8 @@ class PageParser(HTMLParser):
         if tag == "title":
             self._in_title = True
         elif tag == "h1":
+            if not self._in_h1:
+                self._current_h1 = []
             self._in_h1 = True
         elif tag in ("script", "style", "noscript"):
             self._skip += 1
@@ -101,6 +107,9 @@ class PageParser(HTMLParser):
             self._in_title = False
         elif tag == "h1":
             self._in_h1 = False
+            if self._current_h1 is not None:
+                self.h1.append(" ".join(self._current_h1))
+                self._current_h1 = None
         elif tag in ("script", "style", "noscript"):
             self._skip = max(0, self._skip - 1)
             if tag == "script":
@@ -118,9 +127,17 @@ class PageParser(HTMLParser):
         if self._in_title:
             self.title += text
         elif self._in_h1:
-            self.h1.append(text)
+            if self._current_h1 is not None:
+                self._current_h1.append(text)
         else:
             self.text_parts.append(text)
+
+    def close(self):
+        # Flush an unclosed <h1> so its text is still counted once.
+        if self._current_h1:
+            self.h1.append(" ".join(self._current_h1))
+            self._current_h1 = None
+        super().close()
 
 
 def parse_robots(text):
@@ -163,6 +180,7 @@ def audit(base):
         return {"site": base, "error": f"could not fetch homepage: {html}"}
     p = PageParser()
     p.feed(html)
+    p.close()
     visible_text = " ".join(p.text_parts)
     text_ratio = len(visible_text) / max(len(html), 1)
 
@@ -240,6 +258,7 @@ def view(base):
         return
     p = PageParser()
     p.feed(html)
+    p.close()
     print(f"# {p.title}\n")
     print("\n".join(x for x in p.text_parts if len(x) > 1)[:6000])
     print(f"\n--- {len(' '.join(p.text_parts))} chars of readable text "
@@ -259,6 +278,7 @@ def generate(base):
     _, home = fetch(base + "/")
     p = PageParser()
     p.feed(home)
+    p.close()
     out = [f"# {p.title or urlparse(base).netloc}", ""]
     if p.meta_desc:
         out += [f"> {p.meta_desc}", ""]
