@@ -1,9 +1,13 @@
 # Sample audit report — frinjo.me
 
-A real audit output from this repo's own tooling, so you can see the findings
-format before running anything. This is **not a mock-up**: it is the output
-of an actual run, reproduced below with the exact scores and evidence that
-run returned.
+A real audit from this repo's own tooling, so you can see the findings
+format before running anything. This is **not a mock-up**: the score
+breakdown below is the output of an actual run, with the exact scores and
+evidence that run returned. It is an **illustrative report**, not a literal
+copy of the console output — `python3 tools/botview.py audit` prints the
+score, the check results and the crawler statuses; the severity groups,
+fixes and phased plan here follow the suite's report format (see
+[agents/SKILL.md](../agents/SKILL.md)) and are built on top of that run.
 
 - **Site audited:** https://frinjo.me
 - **Date:** 2026-11-30
@@ -12,8 +16,8 @@ run returned.
 - **Command run:**
   `python3 tools/botview.py audit https://frinjo.me`
   (re-run with `--json` for the machine-readable version of the same output)
-- **Score:** **94/100** — AI Visibility Score. The same score came back on a
-  second run the same day, so it is stable, not a one-off fetch.
+- **Score:** **100/100** — AI Visibility Score. The same score came back on
+  a second run the same day, so it is stable, not a one-off fetch.
 
 ## Scope
 
@@ -33,7 +37,7 @@ merges everything into one SEO Health Score — see
 | Title tag | ✅ "WebStore Pro \| Full Stack Web Developer" | 8 / 8 |
 | Meta description | ✅ "WebStore Pro builds full stack websites & web apps with admin panel, d…" | 8 / 8 |
 | Canonical URL | ✅ https://frinjo.me | 6 / 6 |
-| Exactly one H1 | ❌ 2 H1 found: "I build full stack websites" | 0 / 6 |
+| Exactly one H1 | ✅ 1 H1 found: "I build full stack websites that sell." | 6 / 6 |
 | Structured data (JSON-LD) | ✅ Answer, ContactPoint, FAQPage, Question, WebSite | 10 / 10 |
 | Readable text content | ✅ text is 6% of page weight (7874 chars an LLM can read) | 8 / 8 |
 | llms.txt present & valid | ✅ found | 16 / 16 |
@@ -41,7 +45,7 @@ merges everything into one SEO Health Score — see
 | llms-full.txt (bonus) | ✅ found | 4 / 4 |
 | AI crawlers not blocked | ✅ GPTBot, ClaudeBot, PerplexityBot… all allowed | 12 / 12 |
 | Sitemap present | ✅ 331 URLs | 8 / 8 |
-| **Total** | | **94 / 100** |
+| **Total** | | **100 / 100** |
 
 AI-crawler access was verified against `robots.txt` (HTTP 200), which
 explicitly welcomes GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot,
@@ -59,33 +63,43 @@ polish).
 
 ### Medium
 
-| URL | Issue | Evidence | Fix |
-|---|---|---|---|
-| https://frinjo.me | More than one H1 | BotView reports "2 H1 found: I build full stack websites" and scores this check 0/6. A direct fetch of the homepage shows a single `<h1>` element — "I build full stack websites that sell." — whose text is split across nested markup, which BotView counts as two headings. | Keep exactly one `<h1>` with a single text node (remove the nested element splitting its text), or adjust BotView's H1 counting to count `<h1>` tags instead of text nodes. Re-run the audit after the fix and record the new date. |
+None. This run found no medium-severity issues.
+
+> **History note — a false positive, fixed:** an earlier run of this same
+> audit scored the H1 check 0/6 with "2 H1 found", and this sample listed
+> it as a Medium finding. The homepage has a single `<h1>` element —
+> "I build full stack websites that sell." — whose text is split across
+> nested markup; BotView was counting text chunks instead of `<h1>`
+> elements. That was a BotView bug, not a site problem: `tools/botview.py`
+> now counts `<h1>` elements (text chunks inside one heading are joined),
+> and the re-run scores this check 6/6. The old 94/100 score was the
+> tool's error, not the site's.
 
 ### Critical / High / Low
 
-None. This run found no critical, high or low-severity issues — the only
-finding is the single Medium H1 item above.
+None. This run found no critical, high or low-severity issues.
 
 ## Phased action plan
 
-The suite's standard phases (see [README.md](../README.md#how-the-agent-suite-works)):
+The suite's standard phases (see [README.md](../README.md#how-the-agent-suite-works)).
+Phase mapping, per [agents/SKILL.md](../agents/SKILL.md): Critical findings
+go to Week 1, High findings to Weeks 2–3, and Medium/Low findings to
+Month 2 — a Medium finding never sits in the Weeks 2–3 high-impact phase.
 
 - **Week 1 — critical:** nothing to do. No critical findings in this run.
-- **Weeks 2–3 — high impact:** the one Medium finding — fix the H1 as
-  described above, then re-run
-  `python3 tools/botview.py audit https://frinjo.me` and confirm the
-  score moves to 100/100. While at it, run the full 13-tool suite once so
-  the next report covers on-page, schema and images too, not just
-  AI visibility.
-- **Month 2 — content & authority:** no content or authority findings came
-  out of this BotView-only run; use the full-suite audit to fill this
-  phase in (content clusters, backlinks, competitor gaps).
+- **Weeks 2–3 — high impact:** nothing to do. No high findings in this
+  run. While at it, run the full 13-tool suite once so the next report
+  covers on-page, schema and images too, not just AI visibility.
+- **Month 2 — content & authority:** no content, authority or
+  medium/low-severity findings came out of this BotView-only run; use the
+  full-suite audit to fill this phase in (content clusters, backlinks,
+  competitor gaps).
 - **Ongoing — monitoring:** re-run this audit monthly and record the date
   each time — an audit without a date goes stale silently. (The previous
   reference scores in `tools/PYTHON-TOOL-README.md` are dated 2026-10-24;
-  this run already shows frinjo.me moved from 90/100 to 94/100 since then.)
+  frinjo.me was 90/100 then, 94/100 in the first run of this sample, and
+  100/100 now — the last jump is the BotView H1-counting fix, not a site
+  change.)
 
 ## How to read this report
 
@@ -93,5 +107,12 @@ Every finding above carries its **evidence** (the exact fetched value) and
 its **fix** — that is the shared format every specialist agent in this
 suite returns: severity, evidence, fix. A problem is only reported if the
 run's fetches prove it; nothing here is guessed or invented. If you re-run
-the command at the top and get a different score, the site changed, not
-the format — record the new date and the new numbers.
+the command at the top and get a different score, it usually means the
+site changed — but not always: a transient fetch failure can change the
+score too. A scored file such as `llms.txt` or `sitemap.xml` that fails to
+fetch (while the homepage still returns 200) is scored as missing, so a
+temporary endpoint or network error moves the score while the site itself
+is unchanged. Before concluding the site changed, check the per-check
+HTTP results (re-run with `--json`) — if a check failed on fetch rather
+than on content, re-run the audit first, then record the new date and the
+new numbers.
