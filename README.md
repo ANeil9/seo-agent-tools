@@ -1,5 +1,8 @@
 # SEO Agent Tools
 
+[![CI](https://github.com/rootsiemen/seo-agent-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/rootsiemen/seo-agent-tools/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **14 AI SEO agents + free clickable SEO checker tools + 8 agent skills + BotView** — the open-source toolkit behind [frinjo.me/seo](https://frinjo.me/seo).
 
 Instead of one generic "SEO score", SEO Agent Tools splits the work the way a
@@ -10,6 +13,8 @@ that run — no guessed metrics, no invented figures.
 
 **Try the tools live:** [frinjo.me/seo](https://frinjo.me/seo) — paste a URL,
 get a report. No sign-up.
+
+**Docs site:** [rootsiemen.github.io/seo-agent-tools](https://rootsiemen.github.io/seo-agent-tools/) — the 14 tools, the 8 skills and BotView on one page.
 
 > This repo is the merged home of the former **seo-agent-kit** (skills +
 > BotView), consolidated here on 2026-11-30 so everything lives in one place.
@@ -78,20 +83,22 @@ rankings — fix within a week) · **Medium** (fix within a month) · **Low**
 
 ## Skills (`skills/`)
 
-Eight standalone workflows an AI agent (Claude Code, or any agent that reads
-markdown instructions) can follow end-to-end. Each one runs in production on
-real sites — built from real workflows, not theory.
+Eight agent skills an AI agent (Claude Code, or any agent that reads
+markdown instructions) can follow. Five are full end-to-end workflows;
+three are shorter checklists whose expansion into full workflows is
+tracked in #15–#17. The full workflows each run in production on real
+sites — built from real workflows, not theory.
 
-| Skill | What it does |
-|---|---|
-| [technical-audit](skills/technical-audit/SKILL.md) | Crawl health: status codes, titles/meta/canonical, sitemap, robots, HTTPS, redirect chains |
-| [ai-visibility](skills/ai-visibility/SKILL.md) | GEO/AEO audit — can ChatGPT, Claude and Perplexity actually read and cite your site? |
-| [llms-txt](skills/llms-txt/SKILL.md) | Write an `llms.txt` AI tools will actually use — real links, key facts, no bare paths |
-| [schema-gaps](skills/schema-gaps/SKILL.md) | Find missing JSON-LD by site type and validate what you ship |
-| [local-seo](skills/local-seo/SKILL.md) | Google Business Profile + citation consistency checklist (legal-directory edition included) |
-| [content-clusters](skills/content-clusters/SKILL.md) | Validate a topic cluster from your own Search Console data before writing a word |
-| [gsc-regex](skills/gsc-regex/SKILL.md) | Filter GSC Performance to buyer-intent queries with one regex |
-| [brand-mentions](skills/brand-mentions/SKILL.md) | Build the third-party footprint AI answers are assembled from |
+| Skill | What it does | Status |
+|---|---|---|
+| [technical-audit](skills/technical-audit/SKILL.md) | Crawl health: status codes, titles/meta/canonical, sitemap, robots, HTTPS, redirect chains | Full workflow |
+| [ai-visibility](skills/ai-visibility/SKILL.md) | GEO/AEO audit — can ChatGPT, Claude and Perplexity actually read and cite your site? | Full workflow |
+| [llms-txt](skills/llms-txt/SKILL.md) | Write an `llms.txt` AI tools will actually use — real links, key facts, no bare paths | Full workflow |
+| [schema-gaps](skills/schema-gaps/SKILL.md) | Find missing JSON-LD by site type and validate what you ship | Stub — see #15 |
+| [local-seo](skills/local-seo/SKILL.md) | Google Business Profile + citation consistency checklist (legal-directory edition included) | Stub — see #16 |
+| [content-clusters](skills/content-clusters/SKILL.md) | Validate a topic cluster from your own Search Console data before writing a word | Stub — see #17 |
+| [gsc-regex](skills/gsc-regex/SKILL.md) | Filter GSC Performance to buyer-intent queries with one regex | Full workflow |
+| [brand-mentions](skills/brand-mentions/SKILL.md) | Build the third-party footprint AI answers are assembled from | Full workflow |
 
 ## BotView (`tools/botview.py`)
 
@@ -110,6 +117,33 @@ python3 tools/botview.py audit https://example.com
 python3 tools/botview.py overview https://example.com
 ```
 
+## Development
+
+The tools live in `tools/` and are developed standalone — install, typecheck
+and test from that directory:
+
+```bash
+cd tools
+npm install
+npm run typecheck   # tsc --noEmit
+npm test            # compiles src/lib + tests, runs them with node:test
+```
+
+`tools/package.json` pins Next.js + React (the versions the code's App Router
+usage needs) and `tools/tsconfig.json` wires up the `@/*` path alias the
+pages import through. The test suite covers the analyzer library in
+`tools/src/lib` — 107 tests (`analyzers.test.ts`, `robots-rfc9309.test.ts`,
+`seo-tools.test.ts`), all passing. CI (`.github/workflows/ci.yml`) runs the
+same typecheck and tests on every push to `main` and every pull request, plus
+a BotView smoke test (`python3 tools/botview.py audit https://example.com
+--json` must exit 0 with valid JSON). Issue and pull-request templates live
+in `.github/`.
+
+> Note: the 13 tool pages and `SeoToolRunner` import two shared UI modules
+> — `@/components/SeoToolPage` (the page shell) and `@/components/ui`
+> (the button primitives) — which now live in `tools/src/components/`, so
+> `npm run typecheck` passes on the whole `tools/` package.
+
 ## Repository contents
 
 - [`agents/SKILL.md`](agents/SKILL.md) — the complete agent suite: the
@@ -122,6 +156,9 @@ python3 tools/botview.py overview https://example.com
   real BotView audit of frinjo.me (2026-11-30, 94/100), so you can see the
   findings format — score breakdown, findings by severity, phased action
   plan — before running anything.
+- [`docs/index.html`](docs/index.html) — the GitHub Pages site,
+  [rootsiemen.github.io/seo-agent-tools](https://rootsiemen.github.io/seo-agent-tools/),
+  with the 14 tools, the 8 skills and BotView on one page.
 
 ## Source code
 
@@ -136,10 +173,18 @@ tools/
 ├── botview.py                      — BotView, the zero-dependency Python
 │                                 AI-visibility auditor (see above)
 ├── PYTHON-TOOL-README.md           — BotView usage and checks reference
+├── package.json                    — Next.js + React deps; typecheck/test scripts
+├── tsconfig.json                   — strict settings and the @/* path alias
+├── tsconfig.test.json              — test-only config: compiles src/lib to .test-out
 └── src/
     ├── lib/
-    │   └── seo-tools.ts            — all 13 analyzers in one module: fetch,
-    │                                 parse, run the checks, score the result
+    │   ├── seo-tools.ts            — all 13 analyzers in one module: fetch,
+    │   │                             parse, run the checks, score the result
+    │   ├── fixtures.ts             — shared fixtures for the tests
+    │   ├── analyzers.test.ts       — tests for the analyzers
+    │   ├── robots-rfc9309.test.ts  — tests for the robots.txt parser
+    │   └── seo-tools.test.ts       — tests for URL guards, link collection
+    │                                 and the runSeoCheck dispatcher
     ├── app/
     │   ├── api/
     │   │   └── seo-check/route.ts  — the single API route every tool page
@@ -167,27 +212,6 @@ against the real HTML/headers, and returns pass/warn/fail findings plus a
 To reuse it, lift `tools/src/` into any Next.js App Router project: the only
 runtime dependencies are Next.js itself and the shared UI primitives the
 pages import.
-
-### Standalone setup
-
-The tools can be installed and type-checked on their own, without the rest of
-the Frinjo site:
-
-```bash
-cd tools
-npm install
-npm run typecheck   # tsc --noEmit
-npm test            # compiles src/lib + tests, runs them with node:test
-```
-
-`tools/package.json` pins Next.js + React (the versions the code's App Router
-usage needs) and `tools/tsconfig.json` wires up the `@/*` path alias the
-pages import through.
-
-> Note: the 13 tool pages and `SeoToolRunner` import two shared UI modules
-> — `@/components/SeoToolPage` (the page shell) and `@/components/ui`
-> (the button primitives) — which now live in `tools/src/components/`, so
-> `npm run typecheck` passes on the whole `tools/` package.
 
 ## Contributing
 
