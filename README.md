@@ -3,7 +3,7 @@
 [![CI](https://github.com/rootsiemen/seo-agent-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/rootsiemen/seo-agent-tools/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**14 AI SEO agents + free clickable SEO checker tools + 8 agent skills + BotView** — the open-source toolkit behind [frinjo.me/seo](https://frinjo.me/seo).
+**18 checker tools + 10 agent skills + BotView** — the open-source toolkit behind [frinjo.me/seo](https://frinjo.me/seo).
 
 Instead of one generic "SEO score", SEO Agent Tools splits the work the way a
 real SEO team does: one orchestrator agent runs the audit and dispatches 14
@@ -14,14 +14,14 @@ that run — no guessed metrics, no invented figures.
 **Try the tools live:** [frinjo.me/seo](https://frinjo.me/seo) — paste a URL,
 get a report. No sign-up.
 
-**Docs site:** [rootsiemen.github.io/seo-agent-tools](https://rootsiemen.github.io/seo-agent-tools/) — the 14 tools, the 8 skills and BotView on one page.
+**Docs site:** [rootsiemen.github.io/seo-agent-tools](https://rootsiemen.github.io/seo-agent-tools/) — the 18 tools, the 10 skills and BotView on one page.
 
 > This repo is the merged home of the former **seo-agent-kit** (skills +
 > BotView), consolidated here on 2026-11-30 so everything lives in one place.
 
 See [CHANGELOG.md](./CHANGELOG.md) for the release history.
 
-## The 14 tools
+## The 18 tools
 
 | # | Tool | What it does | Live tool |
 |---|------|--------------|-----------|
@@ -39,6 +39,10 @@ See [CHANGELOG.md](./CHANGELOG.md) for the release history.
 | 12 | Internal Link Checker | Finds orphan pages, thin link profiles and broken internal links | [Open](https://frinjo.me/internal-link-checker) |
 | 13 | Content Brief Generator | Turns a winning keyword into a ready-to-write content brief | [Open](https://frinjo.me/content-brief-generator) |
 | 14 | Keyword Traffic Checker | Keyword demand and live ranking-signal checks before you commit to a topic | [Open](https://frinjo.me/keyword-traffic-checker) |
+| 15 | Heading Structure Checker | H1 discipline, skipped levels, empty and over-long headings, with the full outline | In this repo — live page pending |
+| 16 | Readability Checker | Flesch reading ease, grade level and sentence length over the page's visible text | In this repo — live page pending |
+| 17 | SERP Preview Checker | Title/description pixel width and truncation risk, with the snippet as Google shows it | In this repo — live page pending |
+| 18 | Security Headers Checker | HSTS, CSP, clickjacking, MIME-sniffing, referrer and permissions headers, scored | In this repo — live page pending |
 
 ## How the agent suite works
 
@@ -83,20 +87,21 @@ rankings — fix within a week) · **Medium** (fix within a month) · **Low**
 
 ## Skills (`skills/`)
 
-Eight agent skills an AI agent (Claude Code, or any agent that reads
-markdown instructions) can follow. Five are full end-to-end workflows;
-three are shorter checklists whose expansion into full workflows is
-tracked in #15–#17. The full workflows each run in production on real
-sites — built from real workflows, not theory.
+Ten agent skills an AI agent (Claude Code, or any agent that reads
+markdown instructions) can follow. Every skill is now a full end-to-end
+workflow in the validated format — they each run in production on real
+sites, built from real workflows, not theory.
 
 | Skill | What it does | Status |
 |---|---|---|
 | [technical-audit](skills/technical-audit/SKILL.md) | Crawl health: status codes, titles/meta/canonical, sitemap, robots, HTTPS, redirect chains | Full workflow |
 | [ai-visibility](skills/ai-visibility/SKILL.md) | GEO/AEO audit — can ChatGPT, Claude and Perplexity actually read and cite your site? | Full workflow |
 | [llms-txt](skills/llms-txt/SKILL.md) | Write an `llms.txt` AI tools will actually use — real links, key facts, no bare paths | Full workflow |
-| [schema-gaps](skills/schema-gaps/SKILL.md) | Find missing JSON-LD by site type and validate what you ship | Stub — see #15 |
-| [local-seo](skills/local-seo/SKILL.md) | Google Business Profile + citation consistency checklist (legal-directory edition included) | Stub — see #16 |
-| [content-clusters](skills/content-clusters/SKILL.md) | Validate a topic cluster from your own Search Console data before writing a word | Stub — see #17 |
+| [schema-gaps](skills/schema-gaps/SKILL.md) | Find missing JSON-LD by site type and validate what you ship | Full workflow |
+| [local-seo](skills/local-seo/SKILL.md) | Google Business Profile + citation consistency checklist (legal-directory edition included) | Full workflow |
+| [content-clusters](skills/content-clusters/SKILL.md) | Validate a topic cluster from your own Search Console data before writing a word | Full workflow |
+| [programmatic-seo](skills/programmatic-seo/SKILL.md) | Build search pages at scale from structured data — pilot first, scale on evidence | Full workflow |
+| [ecommerce-seo](skills/ecommerce-seo/SKILL.md) | Money pages, facet traps, dead products, schema and feed consistency for stores | Full workflow |
 | [gsc-regex](skills/gsc-regex/SKILL.md) | Filter GSC Performance to buyer-intent queries with one regex | Full workflow |
 | [brand-mentions](skills/brand-mentions/SKILL.md) | Build the third-party footprint AI answers are assembled from | Full workflow |
 

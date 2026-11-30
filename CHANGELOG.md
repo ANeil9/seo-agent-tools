@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Four new checker tools in the engine (17 analyzers total): Heading
+  Structure Checker, Readability Checker (Flesch + grade level), SERP
+  Preview Checker (title/description pixel width) and Security Headers
+  Checker — each with unit tests for its pure helpers (2026-11-30).
+- Two new full-format skills: `programmatic-seo` (pilot-then-scale page
+  generation) and `ecommerce-seo` (money pages, facet traps, dead
+  products, feeds) — the suite is now 10 skills, all passing the format
+  validator (2026-11-30).
+
+### Fixed
+- `skills/.expected-incomplete` still listed schema-gaps after its
+  expansion merged, which failed the skill-format validator on main;
+  the list is now empty (2026-11-30).
+
 ### Fixed
 - BotView counted text chunks inside a single `<h1>` as multiple headings,
   falsely flagging pages whose heading text is split across nested markup.
