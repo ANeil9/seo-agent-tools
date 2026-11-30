@@ -112,6 +112,10 @@ python3 tools/botview.py audit https://example.com
 - [`skills/`](skills/) — the 8 standalone agent skills listed above.
 - [`tools/`](tools/) — the source code of the 13 checker tools that run live
   on Frinjo (see **Source code** below), plus the BotView Python auditor.
+- [`examples/sample-audit-report.md`](examples/sample-audit-report.md) — a
+  real BotView audit of frinjo.me (2026-11-30, 94/100), so you can see the
+  findings format — score breakdown, findings by severity, phased action
+  plan — before running anything.
 
 ## Source code
 
