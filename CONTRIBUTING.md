@@ -21,8 +21,9 @@ Thanks for helping make this kit better. The bar here is simple: **everything in
   npm run typecheck
   npm test
   ```
-  For Python changes, also run the BotView smoke test from the repo root:
+  For Python changes, also run the BotView unit tests (no network) and the smoke test from the repo root:
   ```console
+  python3 -m unittest discover -s tools -p "test_botview*.py" -v
   python3 tools/botview.py audit https://example.com --json > botview-smoke.json
   python3 -m json.tool botview-smoke.json > /dev/null
   ```
