@@ -18,6 +18,12 @@ python3 botview.py view https://example.com
 
 # Draft an llms.txt from the site's sitemap
 python3 botview.py generate https://example.com
+
+# Site overview — crawl a sample of the sitemap and score the whole site
+python3 botview.py overview https://example.com
+
+# Machine-readable overview
+python3 botview.py overview https://example.com --json
 ```
 
 ### What the audit checks
@@ -29,6 +35,18 @@ python3 botview.py generate https://example.com
 - `llms.txt` present, valid, and **containing real markdown links** (bare paths fail)
 - AI crawlers allowed in robots.txt — GPTBot, ChatGPT-User, ClaudeBot, Claude-Web, PerplexityBot, Google-Extended, CCBot, Bytespider
 - Sitemap present, with URL count
+
+### What the overview checks
+
+`overview` discovers the site's sitemaps from `robots.txt` (`Sitemap:` lines,
+falling back to `/sitemap.xml`), follows sitemap indexes, collects the URLs,
+and checks a deterministic evenly-spread sample of up to 150 pages
+(`--max-urls N` overrides the cap). Each sampled page is scored out of 100
+— reachable (25), `<title>` (25), meta description (20), exactly one H1 (15),
+JSON-LD structured data (15) — and the report prints the mean as the site-wide
+Health Score plus a table of the top recurring issues and the lowest-scoring
+pages. It reuses the same curl fetcher and `PageParser` as `audit`, and stays
+zero-dependency (standard library only).
 
 Fetching uses `curl` (HTTP/2) under the hood: plain HTTP/1.1 clients get early-closed connections from several Cloudflare/Vercel hosts and report healthy pages as broken. See the [ai-visibility skill](../skills/ai-visibility/SKILL.md) for the full method, including the Cloudflare managed-robots trap this tool was built to catch.
 

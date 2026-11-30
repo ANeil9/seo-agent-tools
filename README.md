@@ -99,11 +99,15 @@ A zero-dependency Python 3 auditor for **AI visibility**: whether ChatGPT,
 Claude, Perplexity and other AI tools can read, understand and cite your site.
 Scores any site out of 100 — llms.txt presence and link quality, AI-crawler
 access in robots.txt, structured data, readable-text ratio. Also `view` (see a
-page the way an LLM reads it) and `generate` (draft an llms.txt from a
-sitemap). Full docs: [`tools/PYTHON-TOOL-README.md`](tools/PYTHON-TOOL-README.md).
+page the way an LLM reads it), `generate` (draft an llms.txt from a
+sitemap), and `overview` (crawl a sample of up to 150 sitemap URLs and report
+a site-wide Health Score with the top recurring issues — parity with the
+Site Overview mode at [frinjo.me/botview](https://frinjo.me/botview)).
+Full docs: [`tools/PYTHON-TOOL-README.md`](tools/PYTHON-TOOL-README.md).
 
 ```bash
 python3 tools/botview.py audit https://example.com
+python3 tools/botview.py overview https://example.com
 ```
 
 ## Repository contents

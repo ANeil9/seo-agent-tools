@@ -10,7 +10,8 @@ Usage:
     python3 botview.py audit    https://example.com   # score + report
     python3 botview.py view     https://example.com   # the page as plain text (what an LLM reads)
     python3 botview.py generate https://example.com   # build an llms.txt from the sitemap
-    python3 botview.py audit    https://example.com --json
+    python3 botview.py overview https://example.com   # site-wide Health Score from a sitemap sample
+    python3 botview.py overview https://example.com --json
 """
 
 import json
@@ -268,8 +269,164 @@ def generate(base):
     print("\n".join(out))
 
 
+# --- Site overview -------------------------------------------------------
+
+MAX_OVERVIEW_URLS = 150
+MAX_SITEMAPS = 20
+
+
+def discover_sitemaps(base):
+    """Sitemap URLs for a site: robots.txt `Sitemap:` lines first, then
+    the conventional /sitemap.xml fallback. Relative entries are resolved
+    against the site base."""
+    base = base.rstrip("/")
+    found = []
+    _, robots = fetch(base + "/robots.txt")
+    if robots:
+        for line in robots.splitlines():
+            line = line.split("#")[0].strip()
+            if ":" not in line:
+                continue
+            k, v = [x.strip() for x in line.split(":", 1)]
+            if k.lower() == "sitemap" and v:
+                url = urljoin(base + "/", v)
+                if url not in found:
+                    found.append(url)
+    default = base + "/sitemap.xml"
+    if default not in found:
+        found.append(default)
+    return found
+
+
+def parse_sitemap(text):
+    """Split sitemap XML into (page_urls, child_sitemaps).
+
+    A <sitemapindex> lists child sitemaps; a <urlset> lists pages.
+    Anything else is treated as a page list."""
+    if not text:
+        return [], []
+    locs = re.findall(r"<loc>([^<]+)</loc>", text)
+    if "<sitemapindex" in text:
+        return [], [u.strip() for u in locs]
+    return [u.strip() for u in locs], []
+
+
+def collect_sitemap_urls(base, max_sitemaps=MAX_SITEMAPS):
+    """Follow sitemap indexes (breadth-first) and return the deduplicated
+    page URLs they list, in first-seen order."""
+    urls, seen_sitemaps, queue = [], set(), discover_sitemaps(base)
+    while queue and len(seen_sitemaps) < max_sitemaps:
+        sm_url = queue.pop(0)
+        if sm_url in seen_sitemaps:
+            continue
+        seen_sitemaps.add(sm_url)
+        status, text = fetch(sm_url)
+        if status != 200 or not text:
+            continue
+        page_urls, children = parse_sitemap(text)
+        for u in page_urls:
+            if u not in urls:
+                urls.append(u)
+        for child in children:
+            if child not in seen_sitemaps and child not in queue:
+                queue.append(child)
+    return urls
+
+
+def sample_urls(urls, limit=MAX_OVERVIEW_URLS):
+    """Deterministic evenly-spread sample of at most `limit` URLs, so a
+    10,000-URL sitemap still covers the whole site instead of only its
+    first pages."""
+    if len(urls) <= limit:
+        return list(urls)
+    step = len(urls) / limit
+    return [urls[int(i * step)] for i in range(limit)]
+
+
+def check_page(url):
+    """Light per-page check: fetch + PageParser + the audit-style basics
+    (reachable, title, meta description, H1, JSON-LD). Unlike audit(),
+    it does not re-fetch llms.txt / robots.txt / the sitemap per URL."""
+    issues = []
+    status, html = fetch(url)
+    if status != 200 or not html:
+        detail = f"HTTP {status}" if status is not None else "fetch failed"
+        return {"url": url, "status": status, "score": 0,
+                "issues": [f"Unreachable ({detail})"]}
+    p = PageParser()
+    p.feed(html)
+    score = 0
+    if p.title:
+        score += 25
+    else:
+        issues.append("Missing title")
+    if p.meta_desc:
+        score += 20
+    else:
+        issues.append("Missing meta description")
+    if len(p.h1) == 1:
+        score += 15
+    else:
+        issues.append("Missing or multiple H1")
+    if p.schema_types:
+        score += 15
+    else:
+        issues.append("No structured data (JSON-LD)")
+    return {"url": url, "status": status, "score": score + 25,
+            "issues": issues}
+
+
+def overview(base, max_urls=MAX_OVERVIEW_URLS):
+    """Crawl a sample of the site's sitemap URLs and aggregate a
+    site-wide Health Score plus the top recurring issues."""
+    if not base.startswith("http"):
+        base = "https://" + base
+    base = base.rstrip("/")
+    all_urls = collect_sitemap_urls(base)
+    if not all_urls:
+        return {"site": base, "error": "no sitemap found — cannot run "
+                "an overview. Add a sitemap first."}
+    sampled = sample_urls(all_urls, max_urls)
+    pages = [check_page(u) for u in sampled]
+    health = round(sum(p["score"] for p in pages) / len(pages)) if pages else 0
+    counts = {}
+    for p in pages:
+        for issue in p["issues"]:
+            counts[issue] = counts.get(issue, 0) + 1
+    top_issues = [{"issue": issue, "count": n,
+                   "pages": f"{n}/{len(pages)}"}
+                  for issue, n in sorted(counts.items(),
+                                         key=lambda kv: (-kv[1], kv[0]))]
+    return {"site": base, "health_score": health,
+            "urls_found": len(all_urls), "pages_checked": len(pages),
+            "issues": top_issues, "pages": pages}
+
+
+def print_overview(r):
+    if "error" in r:
+        print(f"✗ {r['site']}: {r['error']}")
+        return
+    print(f"\n🔍 BotView site overview — {r['site']}")
+    print(f"   Site Health Score: {r['health_score']}/100 "
+          f"({r['pages_checked']} pages checked of {r['urls_found']} in sitemap)\n")
+    if r["issues"]:
+        print("  Top recurring issues:")
+        for i in r["issues"]:
+            print(f"    {i['count']:>3} pages  {i['issue']}")
+    else:
+        print("  No recurring issues — every sampled page passed all checks.")
+    worst = sorted(r["pages"], key=lambda p: p["score"])[:5]
+    if worst and worst[0]["score"] < 100:
+        print("\n  Lowest-scoring pages:")
+        for p in worst:
+            print(f"    {p['score']:>3}/100  {p['url']}")
+            for issue in p["issues"]:
+                print(f"             - {issue}")
+    print()
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("audit", "view", "generate"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("audit", "view", "generate", "overview"):
         print(__doc__)
         sys.exit(1)
     cmd, target = sys.argv[1], sys.argv[2]
@@ -281,5 +438,17 @@ if __name__ == "__main__":
             print_report(r)
     elif cmd == "view":
         view(target)
+    elif cmd == "overview":
+        max_urls = MAX_OVERVIEW_URLS
+        if "--max-urls" in sys.argv:
+            try:
+                max_urls = int(sys.argv[sys.argv.index("--max-urls") + 1])
+            except (ValueError, IndexError):
+                pass
+        r = overview(target, max_urls=max_urls)
+        if "--json" in sys.argv:
+            print(json.dumps(r, indent=2))
+        else:
+            print_overview(r)
     else:
         generate(target)
