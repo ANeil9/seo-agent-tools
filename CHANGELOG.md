@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- BotView counted text chunks inside a single `<h1>` as multiple headings,
+  falsely flagging pages whose heading text is split across nested markup.
+  `PageParser` now counts `<h1>` elements (2026-11-30).
+- Re-ran the frinjo.me sample audit with the fix: 100/100 (was 94/100);
+  `examples/sample-audit-report.md` updated from the real re-run
+  (2026-11-30).
+
 ### Added
 - GitHub Pages site at `docs/index.html` (2026-11-30).
 - Merged the former `seo-agent-kit` repository into `seo-agent-tools`: 8 agent
