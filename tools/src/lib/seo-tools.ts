@@ -489,7 +489,7 @@ export function robotsBlocks(parsed: RobotsParsed, agent: string, path: string):
   return blocked;
 }
 
-export const AI_CRAWLERS = ["GPTBot", "ClaudeBot", "Google-Extended", "PerplexityBot"];
+export const AI_CRAWLERS = ["GPTBot", "ChatGPT-User", "ClaudeBot", "Claude-Web", "PerplexityBot", "Google-Extended", "CCBot", "Bytespider"];
 
 /* ---------------- 1. Technical SEO ---------------- */
 
@@ -1082,7 +1082,7 @@ async function analyzeAiReadiness(url: string, page: FetchResult): Promise<SeoTo
       !parsed
         ? "No robots.txt — AI crawlers are allowed by default."
         : blockedBots.length === 0
-          ? "GPTBot, ClaudeBot, Google-Extended and PerplexityBot can all read this site."
+          ? `${AI_CRAWLERS.join(", ")} can all read this site.`
           : `Blocked AI crawlers: ${blockedBots.join(", ")}. Blocked engines cannot cite you.`,
       3,
     ),
