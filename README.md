@@ -173,6 +173,7 @@ the Frinjo site:
 cd tools
 npm install
 npm run typecheck   # tsc --noEmit
+npm test            # compiles src/lib + tests, runs them with node:test
 ```
 
 `tools/package.json` pins Next.js + React (the versions the code's App Router

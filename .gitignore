@@ -11,6 +11,7 @@ dist/
 build/
 node_modules/
 .next/
+tools/.test-out/
 .DS_Store
 .idea/
 .vscode/
