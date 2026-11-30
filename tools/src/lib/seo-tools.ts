@@ -432,12 +432,23 @@ export interface RobotsParsed {
   sitemaps: string[];
 }
 
+/** RFC 9309 §2.5: crawlers MUST process at least 500 KiB of robots.txt. */
+export const ROBOTS_MAX_BYTES = 500 * 1024;
+
 export function parseRobotsFull(text: string): RobotsParsed {
   const groups: RobotsGroup[] = [];
   const sitemaps: string[] = [];
+  // RFC 9309 §2.5: content past the 500 KiB cap is ignored. Slice by bytes
+  // (not code units) so a multi-byte character split by the cap is dropped
+  // by the decoder instead of corrupting the parse.
+  const bytes = new TextEncoder().encode(text);
+  const capped =
+    bytes.length > ROBOTS_MAX_BYTES
+      ? new TextDecoder().decode(bytes.subarray(0, ROBOTS_MAX_BYTES))
+      : text;
   let current: RobotsGroup | null = null;
   let lastWasAgent = false;
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of capped.split(/\r?\n/)) {
     const line = raw.split("#")[0].trim();
     if (!line) continue;
     const idx = line.indexOf(":");
@@ -464,26 +475,70 @@ export function parseRobotsFull(text: string): RobotsParsed {
   return { groups, sitemaps };
 }
 
-/** Is `path` blocked for `agent`? Longest-match wins, Allow beats Disallow on ties. */
+/**
+ * Convert a robots.txt path pattern to a RegExp (RFC 9309 §2.2.3).
+ * `*` matches 0 or more of any character; a trailing `$` anchors the match
+ * at the end of the path; anything else matches literally. The match is
+ * anchored at the start of the path but is a prefix match unless `$` is
+ * present — exactly like the old literal `startsWith` behaviour for plain
+ * patterns such as `/foo`. Returns null for an empty pattern (no rule).
+ */
+function robotsPatternToRegExp(pattern: string): RegExp | null {
+  if (!pattern) return null;
+  const anchored = pattern.endsWith("$");
+  const body = anchored ? pattern.slice(0, -1) : pattern;
+  let src = "^";
+  for (const ch of body) {
+    if (ch === "*") src += ".*";
+    else if ("\\^$.|+?()[]{}".includes(ch)) src += "\\" + ch;
+    else src += ch;
+  }
+  if (anchored) src += "$";
+  return new RegExp(src);
+}
+
+/**
+ * Length of `pattern` (in octets) if it matches `path`, else -1.
+ * Specificity (RFC 9309 §2.2.2) is the length of the matching pattern:
+ * the most specific match is the one with the most octets.
+ */
+function robotsPatternMatchLen(pattern: string, path: string): number {
+  const re = robotsPatternToRegExp(pattern);
+  if (!re) return -1;
+  return re.test(path) ? pattern.length : -1;
+}
+
+/**
+ * Is `path` blocked for `agent`? RFC 9309 §2.2.1–§2.2.2:
+ * - All groups matching the agent are merged; the `*` group applies only
+ *   when no group matches the agent.
+ * - Longest (most-octet) match wins; Allow beats Disallow on ties.
+ * - `/robots.txt` itself is implicitly allowed.
+ * - No matching rule (or no group at all) means allowed.
+ */
 export function robotsBlocks(parsed: RobotsParsed, agent: string, path: string): boolean {
+  if (path === "/robots.txt") return false;
   const a = agent.toLowerCase();
-  let group: RobotsGroup | undefined = parsed.groups.find((g) =>
-    g.agents.some((x) => x.toLowerCase() === a),
-  );
-  if (!group) group = parsed.groups.find((g) => g.agents.includes("*"));
-  if (!group) return false;
+  const exact = parsed.groups.filter((g) => g.agents.some((x) => x.toLowerCase() === a));
+  const groups =
+    exact.length > 0 ? exact : parsed.groups.filter((g) => g.agents.includes("*"));
+  if (groups.length === 0) return false;
   let bestLen = -1;
   let blocked = false;
-  for (const d of group.disallow) {
-    if (d && path.startsWith(d) && d.length > bestLen) {
-      bestLen = d.length;
-      blocked = true;
+  for (const g of groups) {
+    for (const d of g.disallow) {
+      const len = robotsPatternMatchLen(d, path);
+      if (len >= 0 && len > bestLen) {
+        bestLen = len;
+        blocked = true;
+      }
     }
-  }
-  for (const al of group.allow) {
-    if (al && path.startsWith(al) && al.length >= bestLen) {
-      bestLen = al.length;
-      blocked = false;
+    for (const al of g.allow) {
+      const len = robotsPatternMatchLen(al, path);
+      if (len >= 0 && len >= bestLen) {
+        bestLen = len;
+        blocked = false;
+      }
     }
   }
   return blocked;
