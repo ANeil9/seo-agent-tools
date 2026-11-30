@@ -21,6 +21,10 @@ In Google Search Console → Performance → Search results → click the filter
 
 (The word boundaries matter — without them, "vs" and "cost" match inside unrelated words and half your list is garbage.)
 
+## Evidence rule (read this first)
+
+Every claim in the output must be backed by one of the two captures — the unfiltered Queries table and the filtered one. Record the unfiltered totals before you filter (Step 1); never report an opportunity from memory or from a filtered view alone. If a number is not in a capture, it is not in the report.
+
 ## Step 1 — Record the unfiltered totals first
 
 Before you filter anything, capture the baseline the opportunity statement needs.
