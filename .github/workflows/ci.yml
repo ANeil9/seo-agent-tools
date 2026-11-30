@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  botview-smoke:
+    name: BotView smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: BotView audits example.com and prints valid JSON
+        run: |
+          python3 tools/botview.py audit https://example.com --json > botview-smoke.json
+          python3 -m json.tool botview-smoke.json > /dev/null
+          echo "BotView smoke test passed (exit 0, valid JSON)."
+
+  typescript:
+    name: Typecheck + tests (tools/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check whether the tools package exists yet
+        id: pkg
+        run: |
+          if [ -f tools/package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::tools/package.json not present yet (tracked in #1) - typecheck and tests activate automatically once it lands."
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.pkg.outputs.present == 'true'
+        with:
+          node-version: 20
+      - name: Install dependencies
+        if: steps.pkg.outputs.present == 'true'
+        working-directory: tools
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Typecheck
+        if: steps.pkg.outputs.present == 'true'
+        working-directory: tools
+        run: |
+          if [ -f tsconfig.json ]; then
+            npx tsc --noEmit
+          else
+            echo "::notice::No tsconfig.json yet - skipping typecheck."
+          fi
+      - name: Test suite
+        if: steps.pkg.outputs.present == 'true'
+        working-directory: tools
+        run: |
+          if node -e "process.exit(require('./package.json').scripts && require('./package.json').scripts.test ? 0 : 1)"; then
+            npm test
+          else
+            echo "::notice::No test script in package.json yet (test suite tracked in #2) - skipping."
+          fi
