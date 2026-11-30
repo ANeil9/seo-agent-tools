@@ -109,7 +109,7 @@ python3 tools/botview.py view https://example.com
 
 Checklist:
 - [ ] `view` output captured; the readable-text character count recorded next to the Step 2 ratio (pass is >5% of page weight — below that, the page is script/markup bloat an LLM mostly cannot ingest).
-- [ ] H1 count explained: BotView counts H1 *text nodes*, not `<h1>` tags — a single H1 split across nested markup counts as two. Real case: frinjo.me's audit reported "2 H1 found" while the HTML had one `<h1>` whose text was split across a nested element. If the audit says 2 H1s but the HTML has one `<h1>`, check for nested elements splitting its text before reporting a duplicate heading.
+- [ ] H1 count explained: BotView counts `<h1>` elements, joining the text chunks inside one heading — a single H1 split across nested markup counts as one, not two. If the audit says 2 H1s, check the HTML for a second `<h1>` element before reporting a duplicate heading.
 - [ ] Schema types from Step 2 noted: which `@type`s the page ships, and which obvious types are missing for the page type (missing types go to the [schema-gaps skill](../schema-gaps/SKILL.md)).
 - [ ] Citability checked (AI Search Agent, `agents/SKILL.md` §6): does the page answer its query in the first screenful with a self-contained, quotable statement of fact? Record yes/no with the quoted line.
 
@@ -191,7 +191,7 @@ Severity scale (see [README.md](../../README.md#how-the-agent-suite-works)): **C
 ## Traps
 
 - **Trusting the repo's robots config over the live file.** The Cloudflare trap (Step 3): the code allowed every crawler while the live file blocked them. The live file always wins; the fix is often a CDN setting, not a code change.
-- **Counting H1 tags instead of H1 text nodes.** BotView counts text nodes inside `<h1>` (Step 5). A nested element splitting one heading reads as two H1s.
+- **Counting H1 text nodes instead of H1 tags (fixed).** BotView used to count text nodes inside `<h1>` (Step 5), so a nested element splitting one heading read as two H1s. It now counts `<h1>` elements, joining the text chunks inside one heading.
 - **Bare-path llms.txt.** Links must be real markdown links with full URLs (Step 4). Paths without links score a silent fail.
 - **Plain HTTP/1.1 fetches on Cloudflare/Vercel hosts.** They get early-closed connections and report healthy pages as broken (0 bytes, no title/H1). BotView fetches with `curl` over HTTP/2 for exactly this reason — if you hand-check with a plain fetcher and get nothing, re-fetch with `curl` before believing it.
 - **llms-full.txt as a substitute.** It is a 4-point bonus, not a replacement for a correct llms.txt.

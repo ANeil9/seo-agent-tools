@@ -91,8 +91,10 @@ class PageParser(HTMLParser):
         if tag == "title":
             self._in_title = True
         elif tag == "h1":
-            if not self._in_h1:
-                self._current_h1 = []
+            # A second <h1> before the first closes starts a new heading —
+            # flush the open one first instead of merging the two texts.
+            self._flush_h1()
+            self._current_h1 = []
             self._in_h1 = True
         elif tag in ("script", "style", "noscript"):
             self._skip += 1
@@ -108,9 +110,7 @@ class PageParser(HTMLParser):
             self._in_title = False
         elif tag == "h1":
             self._in_h1 = False
-            if self._current_h1 is not None:
-                self.h1.append(" ".join(self._current_h1))
-                self._current_h1 = None
+            self._flush_h1()
         elif tag in ("script", "style", "noscript"):
             self._skip = max(0, self._skip - 1)
             if tag == "script":
@@ -122,23 +122,34 @@ class PageParser(HTMLParser):
                 self.schema_types.append(m)
         if self._skip:
             return
+        if self._in_h1:
+            # Keep raw chunks: stripping each chunk would turn a word split
+            # across inline markup ("Hel<b>lo</b>") into "Hel lo". The
+            # joined heading is stripped once, at flush.
+            if self._current_h1 is not None:
+                self._current_h1.append(data)
+            return
         text = data.strip()
         if not text:
             return
         if self._in_title:
             self.title += text
-        elif self._in_h1:
-            if self._current_h1 is not None:
-                self._current_h1.append(text)
         else:
             self.text_parts.append(text)
 
-    def close(self):
-        # Flush an unclosed <h1> so its text is still counted once.
-        if self._current_h1:
-            self.h1.append(" ".join(self._current_h1))
+    def _flush_h1(self):
+        # None means no heading is open; an empty list means an (unclosed)
+        # heading with no text yet, which still counts as one <h1>.
+        if self._current_h1 is not None:
+            self.h1.append("".join(self._current_h1).strip())
             self._current_h1 = None
+
+    def close(self):
+        # Let the parser deliver any buffered data first, then flush an
+        # unclosed <h1> — flushing before super().close() could drop text
+        # still sitting in the parser's buffer.
         super().close()
+        self._flush_h1()
 
 
 def parse_robots(text):
@@ -225,8 +236,17 @@ def audit(base):
     # sitemap
     s_sm, sm = fetch(base + "/sitemap.xml")
     n_urls = len(re.findall(r"<loc>", sm)) if s_sm == 200 else 0
-    add("Sitemap present", s_sm == 200 and n_urls > 0,
-        f"{n_urls} URLs" if n_urls else "missing/empty", 8)
+    if n_urls:
+        sm_detail = f"{n_urls} URLs"
+    elif s_sm != 200:
+        # A failed fetch is not the same as an empty sitemap: say so, so a
+        # transient error is not misread as a missing sitemap (and --json
+        # carries the HTTP status, as the sample report advises checking).
+        sm_detail = (f"fetch failed (HTTP {s_sm})" if s_sm
+                     else "fetch failed")
+    else:
+        sm_detail = "empty"
+    add("Sitemap present", s_sm == 200 and n_urls > 0, sm_detail, 8)
 
     score = sum(c["points"] for c in checks)
     max_score = sum(c["max"] for c in checks)

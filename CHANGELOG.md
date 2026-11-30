@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BotView counted text chunks inside a single `<h1>` as multiple headings,
   falsely flagging pages whose heading text is split across nested markup.
   `PageParser` now counts `<h1>` elements (2026-11-30).
+- Nested `<h1>` before the previous one closes, an empty unclosed `<h1>`
+  at end-of-file, and words split across inline markup ("Hel<b>lo</b>")
+  are now counted/joined correctly in `PageParser`.
+- The sitemap check now says `fetch failed (HTTP …)` when the fetch
+  fails, instead of the same "missing/empty" as a genuinely empty sitemap.
+- README sample-audit score corrected to 100/100; the ai-visibility skill
+  no longer says BotView counts H1 text nodes (2026-11-30).
 - Re-ran the frinjo.me sample audit with the fix: 100/100 (was 94/100);
   `examples/sample-audit-report.md` updated from the real re-run
   (2026-11-30).
