@@ -113,6 +113,7 @@ score too. A scored file such as `llms.txt` or `sitemap.xml` that fails to
 fetch (while the homepage still returns 200) is scored as missing, so a
 temporary endpoint or network error moves the score while the site itself
 is unchanged. Before concluding the site changed, check the per-check
-HTTP results (re-run with `--json`) — if a check failed on fetch rather
-than on content, re-run the audit first, then record the new date and the
-new numbers.
+details (re-run with `--json`) — a failed fetch shows its HTTP status in
+that check's detail, so a fetch failure is distinguishable from missing
+content. If a check failed on fetch rather than on content, re-run the
+audit first, then record the new date and the new numbers.
