@@ -181,11 +181,9 @@ usage needs) and `tools/tsconfig.json` wires up the `@/*` path alias the
 pages import through.
 
 > Note: the 13 tool pages and `SeoToolRunner` import two shared UI modules
-> from the live Frinjo codebase — `@/components/SeoToolPage` and
-> `@/components/ui` — which are not in this repo yet, so `tsc` currently
-> reports those two missing modules. The analyzer library (`src/lib`) and
-> the API route type-check clean. Publishing those two modules (or vendoring
-> them here) is the follow-up that makes the typecheck fully green.
+> — `@/components/SeoToolPage` (the page shell) and `@/components/ui`
+> (the button primitives) — which now live in `tools/src/components/`, so
+> `npm run typecheck` passes on the whole `tools/` package.
 
 ## Contributing
 
