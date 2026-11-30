@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Test suite for the 13 analyzers in `tools/src/lib/seo-tools.ts`:
+  107 tests, all passing (#34) (2026-11-30).
+- Sample BotView audit report at `examples/sample-audit-report.md`,
+  showing the findings format (#30) (2026-11-30).
+- `package.json` and `tsconfig.json` under `tools/`, so the tools can be
+  installed and type-checked standalone (#26) (2026-11-30).
+- Issue and pull-request templates under `.github/` (#25) (2026-11-30).
+- CI workflow (`.github/workflows/ci.yml`): BotView smoke test plus a
+  guarded typecheck/test pass (#22) (2026-11-30).
 - GitHub Pages site at `docs/index.html` (2026-11-30).
 - Merged the former `seo-agent-kit` repository into `seo-agent-tools`: 8 agent
   skills, the BotView Python auditor, and `CONTRIBUTING` + `CODE_OF_CONDUCT`
@@ -16,5 +25,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and pages (2026-11-26).
 - Agent suite (`agents/SKILL.md`) and the MIT license (2026-11-26).
 - Initial project README (2026-11-26).
+
+### Changed
+- Five skills expanded into full step-by-step workflows: brand-mentions
+  (#24), technical-audit (#29), ai-visibility (#31), llms-txt (#32), and
+  gsc-regex (#33) (2026-11-30).
+- `AI_CRAWLERS` in `tools/src/lib/seo-tools.ts` expanded from 4 to the
+  8 bots BotView checks: GPTBot, ChatGPT-User, ClaudeBot, Claude-Web,
+  PerplexityBot, Google-Extended, CCBot, and Bytespider (#27)
+  (2026-11-30).
+
+### Fixed
+- Robots.txt parser verified against RFC 9309 and the gaps found were
+  fixed (#23) (2026-11-30).
 
 [Unreleased]: https://github.com/rootsiemen/seo-agent-tools/commits/main
