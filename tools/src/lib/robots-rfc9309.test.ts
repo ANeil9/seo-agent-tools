@@ -4,16 +4,11 @@
  *
  * Covers the RFC's own examples (§5.1 simple example, §5.2 longest match),
  * the §2.2.1 group-merging rule, §2.2.3 `*` / `$` handling, the §2.5
- * 500 KiB cap, and common real-world files. Run with node:test once the
- * repo has a test runner (see issue #2); until then:
+ * 500 KiB cap, and common real-world files. Run with the rest of the suite:
  *
- *   npx tsc tools/src/lib/seo-tools.ts tools/src/lib/robots-rfc9309.test.ts \
- *     --outDir /tmp/robots-test --target es2022 --module nodenext \
- *     --moduleResolution nodenext --skipLibCheck
- *   node --test /tmp/robots-test/robots-rfc9309.test.js
+ *   cd tools && npm test
  *
- * (Needs `typescript` + `@types/node` available to tsc; nothing is
- * installed into this repo — issue #1 owns package.json.)
+ * (Compiles the lib + tests with tsc, then runs them with node:test.)
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
