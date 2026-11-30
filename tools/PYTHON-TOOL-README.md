@@ -50,12 +50,14 @@ zero-dependency (standard library only).
 
 Fetching uses `curl` (HTTP/2) under the hood: plain HTTP/1.1 clients get early-closed connections from several Cloudflare/Vercel hosts and report healthy pages as broken. See the [ai-visibility skill](../skills/ai-visibility/SKILL.md) for the full method, including the Cloudflare managed-robots trap this tool was built to catch.
 
-### Reference scores (2026-10-24)
+### Reference scores (2026-11-30)
 
 | Site | Score |
 |---|---|
-| frinjo.me | 90/100 |
-| igaf.me | 90/100 |
-| usaattorneys.company | 78/100 |
+| frinjo.me | 94/100 |
+| igaf.me | 94/100 |
+| usaattorneys.company | 99/100 |
+
+usaattorneys.company scores 99/100 on the live BotView (frinjo.me/botview); a CLI audit from a datacenter IP returns HTTP 403 because Cloudflare's WAF blocks that fetcher — the site itself allows all 8 AI crawlers in robots.txt.
 
 MIT licensed — see [../LICENSE](../LICENSE).
